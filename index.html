@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula 1: Fundamentos de Repositórios de Dados</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Configurações Globais e Tema Claro --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --slide-bg: #ffffff;
+            --text-color: #1c1e21;
+            --primary-color: #007bff;
+            --secondary-color: #28a745;
+            --accent-color: #fd7e14;
+            --code-bg: #e9ecef;
+            --border-color: #dee2e6;
+            --light-gray: #6c757d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- Container da Apresentação --- */
+        .presentation-container {
+            width: 95vw;
+            max-width: 1000px;
+            height: 90vh;
+            position: relative;
+            background-color: var(--slide-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Slides --- */
+        .slides {
+            flex-grow: 1;
+            position: relative;
+            padding: 50px;
+            overflow-y: auto;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 50px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+
+        .slide h2 {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .slide p, .slide li {
+            font-size: 1.2em;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .slide ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .slide ul li {
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .slide ul li::before {
+            content: "✓";
+            color: var(--secondary-color);
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* --- Elementos Específicos --- */
+        .code-block {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+            font-size: 1.1em;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 20px 0;
+            text-align: left;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .code-block .comment { color: var(--light-gray); font-style: italic; }
+        .code-block .keyword { color: #d73a49; font-weight: 600; }
+        .code-block .string { color: #032f62; }
+        .code-block .number { color: #005cc5; }
+
+        .highlight {
+            background-color: rgba(0, 123, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .big-concept {
+            font-size: 2.5em;
+            font-weight: 300;
+            color: var(--secondary-color);
+            margin: 20px 0;
+        }
+
+        .icon-visual {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .callout {
+            background-color: rgba(255, 183, 77, 0.1);
+            border-left: 5px solid var(--accent-color);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .challenge {
+            background-color: rgba(40, 167, 69, 0.1);
+            border-left: 5px solid var(--secondary-color);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: center;
+        }
+        
+        .concept-box {
+            background-color: rgba(0, 123, 255, 0.05);
+            border: 1px solid var(--primary-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .concept-box h3 { color: var(--primary-color); margin-bottom: 10px; }
+
+        .reveal {
+            cursor: pointer;
+            user-select: none;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .reveal:hover { background-color: #e9ecef; transform: translateY(-2px); }
+        .reveal-content {
+            display: none;
+            margin-top: 15px;
+            text-align: left;
+        }
+        .reveal.active .reveal-content {
+            display: block;
+        }
+        .reveal::after {
+            content: ' (clique para ver a dica)';
+            font-style: italic;
+            color: var(--light-gray);
+            font-size: 0.8em;
+        }
+        .reveal.active::after {
+            content: ' (clique para esconder)';
+        }
+
+        /* --- Navegação e Progresso --- */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background-color: var(--slide-bg);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .nav-button:hover { background-color: #0056b3; transform: translateY(-2px); }
+        .nav-button:disabled { background-color: var(--border-color); cursor: not-allowed; transform: none; }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            margin: 0 20px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        .slide-counter {
+            font-size: 0.9em;
+            color: var(--light-gray);
+            min-width: 50px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="presentation-container">
+        <section class="slides">
+            <!-- Slide 1: Título -->
+            <section class="slide active">
+                <h1>Unidade 1 - Repositório de Dados</h1>
+                <h2>Aula 1: Sua Primeira Jornada no Mundo dos Dados</h2>
+                <p>Sejam bem-vindos! Hoje não é apenas uma aula, é o início de uma nova habilidade. Vamos construir algo real juntos.</p>
+            </section>
+
+            <!-- Slide 2: Objetivos -->
+            <section class="slide">
+                <h1>O que vamos conquistar hoje?</h1>
+                <ul>
+                    <li>Entender o que é um banco de dados e por que ele é como uma biblioteca organizada.</li>
+                    <li>Aprender a "gramática" para conversar com o banco: a linguagem <strong>SQL</strong>.</li>
+                    <li>Fazer nossas primeiras perguntas ao banco com <code>SELECT</code>.</li>
+                    <li>Desenhar e construir nosso próprio repositório de dados do zero.</li>
+                    <li>Criar as "prateleiras" (tabelas) para organizar as informações do nosso projeto.</li>
+                </ul>
+            </section>
+
+            <!-- Slide 3: Situação-Problema -->
+            <section class="slide">
+                <h1>Nosso Projeto: Guia Turístico</h1>
+                <div class="callout">
+                    <p><strong>Imagem a cena:</strong> Você foi contratado por uma empresa global para criar o banco de dados de um aplicativo de <em>Guia Turístico</em>.</p>
+                    <p>Ele precisará armazenar dados sobre <strong>países, cidades, pontos turísticos, hotéis, etc.</strong></p>
+                </div>
+                <p>Ao longo do curso, cada conceito que aprendermos será uma ferramenta para construir este projeto. Vamos começar?</p>
+            </section>
+
+            <!-- Slide 4: O que é um Banco de Dados? -->
+            <section class="slide">
+                <h1>O que é um Banco de Dados?</h1>
+                <p>Pense nele como uma <strong>planilha superpotente</strong>.</p>
+                <p>Em vez de uma única planilha gigante e confusa, temos várias planilhas (<strong>tabelas</strong>) que se conectam de forma inteligente.</p>
+                <div class="concept-box">
+                    <h3>É um conjunto de dados organizados para serem acessados e gerenciados facilmente.</h3>
+                </div>
+            </section>
+
+            <!-- Slide 5: Componentes Essenciais -->
+            <section class="slide">
+                <h1>Os Blocos de Construção</h1>
+                <div class="grid-2">
+                    <ul>
+                        <li><strong>Tabela:</strong> Uma planilha para um tipo de informação (Ex: <code>Cidades</code>).</li>
+                        <li><strong>Coluna:</strong> O cabeçalho de uma coluna (Ex: <code>Nome</code>, <code>População</code>).</li>
+                        <li><strong>Linha:</strong> Uma entrada completa com todos os dados (Ex: a cidade "São Paulo").</li>
+                        <li><strong>Chave Primária:</strong> Um identificador único para cada linha (como um CPF). Garante que não haja duplicatas.</li>
+                    </ul>
+                    <div style="text-align: center; font-family: monospace; background-color: var(--code-bg); padding: 15px; border-radius: 8px;">
+                        <h3>Tabela: cidade</h3>
+                        <table style="width:100%; border-collapse: collapse; text-align:left;">
+                            <tr style="background-color:var(--primary-color); color:var(--slide-bg);"><th>ID (PK)</th><th>Nome</th><th>País</th></tr>
+                            <tr><td>1</td><td>São Paulo</td><td>BRA</td></tr>
+                            <tr><td>2</td><td>Rio de Janeiro</td><td>BRA</td></tr>
+                            <tr><td>3</td><td>Paris</td><td>FRA</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: Introdução à SQL -->
+            <section class="slide">
+                <h1>A Linguagem Universal dos Dados: SQL</h1>
+                <p>Como falamos com o banco de dados? Usamos <strong>SQL</strong> (Structured Query Language).</p>
+                <p>SQL é como a <strong>gramática universal</strong> dos bancos de dados relacionais. Com ela, podemos:</p>
+                <ul>
+                    <li><strong>Perguntar:</strong> "Quais são as cidades mais populosas do Brasil?"</li>
+                    <li><strong>Criar:</strong> "Crie uma nova tabela para os pontos turísticos."</li>
+                    <li><strong>Organizar:</strong> "Adicione este novo hotel à nossa lista."</li>
+                </ul>
+            </section>
+
+            <!-- Slide 7: Os "Dialeto" do SQL -->
+            <section class="slide">
+                <h1>As Ferramentas do SQL</h1>
+                <p>SQL não é um comando só, é um conjunto de ferramentas (sub-linguagens), cada uma com uma função:</p>
+                <div class="grid-2">
+                    <div class="concept-box">
+                        <h3>DQL</h3>
+                        <p><strong>O Pesquisador:</strong> Encontra e consulta dados.</p>
+                        <p><code>SELECT</code></p>
+                    </div>
+                    <div class="concept-box">
+                        <h3>DDL</h3>
+                        <p><strong>O Arquiteto:</strong> Cria e modifica a estrutura.</p>
+                        <p><code>CREATE, ALTER, DROP</code></p>
+                    </div>
+                    <div class="concept-box">
+                        <h3>DML</h3>
+                        <p><strong>O Bibliotecário:</strong> Adiciona, atualiza e remove dados.</p>
+                        <p><code>INSERT, UPDATE, DELETE</code></p>
+                    </div>
+                    <div class="concept-box">
+                        <h3>DCL / DTL</h3>
+                        <p><strong>O Segurança / Contador:</strong> Controla acesso e garante a integridade.</p>
+                        <p><code>GRANT, COMMIT, ROLLBACK</code></p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Slide 8: Hora da Prática! -->
+            <section class="slide">
+                <h1>👨‍💻 Hora de Colocar a Mão na Massa!</h1>
+                <p>Teoria é ótima, mas nada supera a prática. Vamos usar o SQL para explorar um banco que já existe.</p>
+                <div class="challenge">
+                    <p><strong>Nossa Missão:</strong> Explorar o banco de dados <code>world</code> para entender como ele funciona e extrair informações que poderiam ser úteis para o nosso Guia Turístico.</p>
+                </div>
+                <p>Abra seu MySQL Workbench e vamos começar!</p>
+            </section>
+
+            <!-- Slide 9: Passo 1 - Abrindo o Livro Certo -->
+            <section class="slide">
+                <h1>Passo 1: Selecionando o Banco</h1>
+                <p>Imagine que o MySQL é uma biblioteca gigante. Primeiro, precisamos dizer qual livro (banco de dados) queremos ler.</p>
+                <div class="code-block"><span class="keyword">USE</span> world;</div>
+                <p>Este comando diz: "A partir de agora, todas as minhas perguntas serão para o banco <code>world</code>".</p>
+                <div class="reveal">
+                    <strong>Por que isso é importante?</strong>
+                    <div class="reveal-content">
+                        <p>Para não correr o risco de perguntar sobre cidades no banco de dados de uma empresa de delivery, por exemplo. Sempre saiba onde está!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 10: Passo 2 - Olhando o Índice -->
+            <section class="slide">
+                <h1>Passo 2: Listando as Tabelas</h1>
+                <p>Ok, estamos no "livro" <code>world</code>. Agora, quais são os capítulos disponíveis? Em um banco, os capítulos são as <strong>tabelas</strong>.</p>
+                <div class="code-block"><span class="keyword">SHOW TABLES</span>;</div>
+                <p>Este comando nos mostrará uma lista das tabelas, como <code>city</code>, <code>country</code>, <code>countrylanguage</code>. Perfeito! Já temos uma ideia do que está por aqui.</p>
+            </section>
+
+            <!-- Slide 11: Passo 3 - Entendendo um Capítulo -->
+            <section class="slide">
+                <h1>Passo 3: Analisando a Estrutura de uma Tabela</h1>
+                <p>Vamos focar na tabela <code>city</code>. Que informações ela armazena? Quais são as colunas?</p>
+                <div class="code-block"><span class="keyword">SHOW COLUMNS FROM</span> city;</div>
+                <p>O resultado será uma lista de colunas: <code>ID</code>, <code>Name</code>, <code>CountryCode</code>, <code>District</code>, <code>Population</code>. Agora sabemos exatamente o que podemos perguntar sobre esta tabela!</p>
+            </section>
+
+            <!-- Slide 12: A Pergunta Mais Comum -->
+            <section class="slide">
+                <h1>Nossa Primeira Consulta: <code>SELECT</code></h1>
+                <p>A função mais comum do SQL é <strong>consultar</strong> dados. Para isso, usamos o comando <code>SELECT</code>.</p>
+                <p>A estrutura básica é: <code>SELECT [o quê] FROM [onde]</code>.</p>
+                <p>Para ver <strong>tudo</strong> que está na tabela <code>city</code> (use com cuidado!):</p>
+                <div class="code-block"><span class="keyword">SELECT</span> * <span class="keyword">FROM</span> city;</div>
+                <p>O <code>*</code> é um atalho para "todas as colunas".</p>
+            </section>
+
+            <!-- Slide 13: Filtrando para Encontrar o Ouro -->
+            <section class="slide">
+                <h1>Adicionando um Filtro: <code>WHERE</code></h1>
+                <p>Ver todas as cidades do mundo é muita informação. Vamos focar no que importa para nosso guia: as cidades do Brasil.</p>
+                <p>Para isso, adicionamos a cláusula <code>WHERE</code>, que funciona como um filtro.</p>
+                <div class="code-block"><span class="keyword">SELECT</span> Name, Population <span class="keyword">FROM</span> city <span class="keyword">WHERE</span> CountryCode = <span class="string">'BRA'</span>;</div>
+                <p>Traduzindo: "Mostre o <code>Name</code> e a <code>Population</code> da tabela <code>city</code> <strong>ONDE</strong> o <code>CountryCode</code> for igual a <code>'BRA'</code>."</p>
+            </section>
+
+            <!-- Slide 14: Ordenando o Resultado -->
+            <section class="slide">
+                <h1>Deixando Tudo em Ordem: <code>ORDER BY</code></h1>
+                <p>Ótimo, temos as cidades brasileiras. Mas e se quisermos listá-las da mais populosa para a menos populosa?</p>
+                <p>Usamos a cláusula <code>ORDER BY</code> para ordenar os resultados.</p>
+                <div class="code-block"><span class="keyword">SELECT</span> Name, Population <span class="keyword">FROM</span> city <span class="keyword">WHERE</span> CountryCode = <span class="string">'BRA'</span> <span class="keyword">ORDER BY</span> Population <span class="keyword">DESC</span>;</div>
+                <p><code>DESC</code> significa "decrescente" (do maior para o menor). Se quiséssemos o contrário, usaríamos <code>ASC</code> (ascendente).</p>
+            </section>
+
+            <!-- Slide 15: Fim da Exploração, Início da Criação -->
+            <section class="slide">
+                <h1>🛠️ Agora, vamos construir o nosso!</h1>
+                <p>Já sabemos explorar um banco existente. Agora é a hora mais emocionante: criar a estrutura para o nosso <strong>Guia Turístico</strong>.</p>
+                <div class="callout">
+                    <p>Lembre-se: construir sem um plano é como construir uma casa sem uma planta. O primeiro passo é <strong>planejar</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Slide 16: Os 5 Passos do Planejamento -->
+            <section class="slide">
+                <h1>Planejando Nosso Banco de Dados</h1>
+                <ol>
+                    <li><strong>Coletar informações:</strong> Qual o objetivo? (Um guia internacional).</li>
+                    <li><strong>Identificar entidades:</strong> Quais são os "objetos" principais? (<code>País</code>, <code>Cidade</code>, <code>PontoTurístico</code>).</li>
+                    <li><strong>Modelar a estrutura:</strong> Desenhar um diagrama (DER) para visualizar as conexões.</li>
+                    <li><strong>Definir tipos de dados:</strong> <code>Nome</code> é texto, <code>População</code> é número.</li>
+                    <li><strong>Estabelecer relacionamentos:</strong> Uma cidade <strong>pertence a</strong> um país.</li>
+                </ol>
+            </section>
+
+            <!-- Slide 17: Um Detalhe Crucial -->
+            <section class="slide">
+                <h1>Internacionalização: CHARSET e COLLATE</h1>
+                <p>Nosso guia é <strong>internacional</strong>. Ele precisa armazenar "São Paulo", "El Cairo", "Moscou" (Москва) sem problemas.</p>
+                <p>Para isso, configuramos o banco com as regras certas:</p>
+                <ul>
+                    <li><strong>CHARSET:</strong> O "alfabeto" que o banco entende. <br><span class="highlight">Recomendação: <code>utf8</code></span> (aceita praticamente qualquer caractere do mundo).</li>
+                    <li><strong>COLLATE:</strong> As regras para ordenar e comparar textos. <br><span class="highlight">Recomendação: <code>utf8_general_ci</code></span> (não diferencia "São" de "são").</li>
+                </ul>
+            </section>
+
+            <!-- Slide 18: O Grande Comando -->
+            <section class="slide">
+                <h1>Criando Nosso Banco: <code>CREATE DATABASE</code></h1>
+                <p>Com o plano na cabeça, vamos digitar o comando que cria nosso "universo" de dados.</p>
+                <div class="code-block">
+<span class="keyword">CREATE DATABASE</span> guia_turistico
+<span class="keyword">DEFAULT CHARSET</span> = utf8
+<span class="keyword">DEFAULT COLLATE</span> = utf8_general_ci;
+                </div>
+                <p>Este comando cria um espaço vazio chamado <code>guia_turistico</code>, pronto para receber nossas tabelas, com suporte total para caracteres internacionais.</p>
+                <div class="callout">
+                    <p><strong>Cuidado!</strong> O comando <code>DROP DATABASE guia_turistico;</code> apaga tudo. Para sempre. Use com extrema cautela!</p>
+                </div>
+            </section>
+
+            <!-- Slide 19: Criando as Prateleiras -->
+            <section class="slide">
+                <h1>🗂️ Criando as Tabelas: <code>CREATE TABLE</code></h1>
+                <p>O banco está criado, mas está vazio. Precisamos criar as "prateleiras" (tabelas) para organizar os dados.</p>
+                <p>Para cada tabela, definimos:
+                    <ul>
+                        <li><strong>Nome</strong> da tabela e das colunas.</li>
+                        <li><strong>Tipo de dado</strong> de cada coluna (texto, número, data...).</li>
+                        <li><strong>Restrições</strong> (regras, como "não pode ficar vazio").</li>
+                    </ul>
+                </p>
+            </section>
+
+            <!-- Slide 20: Nossa Primeira Tabela -->
+            <section class="slide">
+                <h1>Criando a Tabela <code>pais</code></h1>
+                <p>Vamos começar pela entidade principal: os países.</p>
+                <div class="code-block">
+<span class="comment">-- Primeiro, dizemos qual banco vamos usar</span>
+<span class="keyword">USE</span> guia_turistico;
+
+<span class="comment">-- Agora, criamos a tabela</span>
+<span class="keyword">CREATE TABLE</span> pais (
+    Codigo <span class="keyword">INT PRIMARY KEY</span>, <span class="comment">-- ID único, inteiro</span>
+    Nome <span class="keyword">VARCHAR</span>(<span class="number">100</span>) <span class="keyword">NOT NULL</span>, <span class="comment">-- Texto, até 100 chars, obrigatório</span>
+    Continente <span class="keyword">VARCHAR</span>(<span class="number">50</span>),
+    Populacao <span class="keyword">BIGINT</span> <span class="comment">-- Número grande para população</span>
+);
+                </div>
+                <p>Pronto! A tabela <code>pais</code> existe e está pronta para receber dados.</p>
+            </section>
+
+            <!-- Slide 21: A Mágica dos Relacionamentos -->
+            <section class="slide">
+                <h1>Conectando as Tabelas: <code>FOREIGN KEY</code></h1>
+                <p>Agora, a tabela <code>cidade</code>. Como ela "sabe" a qual país pertence?</p>
+                <p>Através de uma <strong>Chave Estrangeira</strong> (<code>FOREIGN KEY</code>).</p>
+                <div class="code-block">
+<span class="keyword">CREATE TABLE</span> cidade (
+    ID <span class="keyword">INT PRIMARY KEY AUTO_INCREMENT</span>,
+    Nome <span class="keyword">VARCHAR</span>(<span class="number">100</span>) <span class="keyword">NOT NULL</span>,
+    Populacao <span class="keyword">INT</span>,
+    <span class="highlight">CodigoPais INT</span>, <span class="comment">-- Coluna que guardará o código do país</span>
+    <span class="highlight">FOREIGN KEY (CodigoPais) REFERENCES pais(Codigo)</span> <span class="comment">-- A MÁGICA ACONTECE AQUI!</span>
+);
+                </div>
+                <p>Isso cria um <strong>link</strong>. O banco garante que qualquer valor em <code>cidade.CodigoPais</code> <strong>deve existir</strong> na coluna <code>pais.Codigo</code>. É a integridade dos nossos dados!</p>
+            </section>
+
+            <!-- Slide 22: Sua Vez! -->
+            <section class="slide">
+                <h1>✍️ Atividade Prática: Sua Vez!</h1>
+                <div class="challenge">
+                    <p><strong>Missão:</strong> Solidifique seu conhecimento criando a estrutura inicial do nosso guia.</p>
+                    <ol>
+                        <li>No seu MySQL Workbench, crie o banco <code>guia_turistico</code> com o <code>CHARSET</code> e <code>COLLATE</code> corretos.</li>
+                        <li>Crie as tabelas <code>pais</code> e <code>cidade</code> exatamente como mostramos.</li>
+                        <li><strong>Desafio Extra:</strong> Crie a tabela <code>ponto_turistico</code> com:
+                            <ul>
+                                <li><code>ID</code> (Chave Primária, automático)</li>
+                                <li><code>Nome</code> (Texto, não nulo)</li>
+                                <li><code>Tipo</code> (Texto: 'Museu', 'Praia', 'Parque')</li>
+                                <li><code>ID_Cidade</code> (Inteiro para o relacionamento)</li>
+                                <li>E, claro, a <code>FOREIGN KEY</code> que a conecta à tabela <code>cidade</code>.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Slide 23: Conquistas do Dia -->
+            <section class="slide">
+                <h1>Conquistas do Dia</h1>
+                <p>Olhe para trás. Veja o quanto caminhamos!</p>
+                <ul>
+                    <li>Entendemos que um banco de dados é uma biblioteca organizada.</li>
+                    <li>Aprendemos a "gramática" SQL para fazer perguntas (<code>SELECT</code>).</li>
+                    <li>Exploramos um banco de dados real e extraímos informações úteis.</li>
+                    <li>Planejamos e criamos nosso próprio banco <code>guia_turistico</code>.</li>
+                    <li>Construímos as primeiras tabelas e as conectamos com <code>FOREIGN KEY</code>.</li>
+                </ul>
+                <p>Você não apenas aprendeu a teoria, você <strong>construiu a fundação</strong> de um projeto real. Parabéns!</p>
+            </section>
+
+            <!-- Slide 24: O Que Vem por Aí? -->
+            <section class="slide">
+                <h1>Próxima Aula: Dando Vida ao Nosso Banco</h1>
+                <p>Nossa estrutura está pronta, mas as prateleiras estão vazias...</p>
+                <p>Na próxima aula, vamos aprender a:</p>
+                <ul>
+                    <li><strong>Adicionar dados</strong> às nossas tabelas com o comando <code>INSERT</code>.</li>
+                    <li><strong>Modificar a estrutura</strong> das tabelas com <code>ALTER TABLE</code> (caso esqueçamos algo).</li>
+                    <li><strong>Atualizar</strong> informações existentes com <code>UPDATE</code>.</li>
+                    <li><strong>Remover</strong> dados com <code>DELETE</code>.</li>
+                </ul>
+                <p>Prepare-se para ver nosso guia turístico ganhar vida!</p>
+            </section>
+            
+            <!-- Slide 25: Obrigado -->
+            <section class="slide">
+                <h1>Obrigado!</h1>
+                <p>Dúvidas? Algum desafio na atividade prática?</p>
+                <p>Até a próxima!</p>
+            </section>
+
+        </section>
+
+        <nav class="navigation">
+            <button id="prevBtn" class="nav-button">Anterior</button>
+            <div class="progress-bar">
+                <div id="progress" class="progress"></div>
+            </div>
+            <span id="slideCounter" class="slide-counter">1 / 25</span>
+            <button id="nextBtn" class="nav-button">Próximo</button>
+        </nav>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            const progressBar = document.getElementById('progress');
+            const slideCounter = document.getElementById('slideCounter');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+
+            function showSlide(index) {
+                slides.forEach(slide => slide.classList.remove('active'));
+                
+                if (index < 0) currentSlide = 0;
+                else if (index >= totalSlides) currentSlide = totalSlides - 1;
+                else currentSlide = index;
+
+                slides[currentSlide].classList.add('active');
+
+                const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+                slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide === totalSlides - 1;
+            }
+
+            nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+            prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowRight' || event.key === ' ') {
+                    event.preventDefault();
+                    showSlide(currentSlide + 1);
+                } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    showSlide(currentSlide - 1);
+                }
+            });
+
+            document.querySelectorAll('.reveal').forEach(element => {
+                element.addEventListener('click', () => {
+                    element.classList.toggle('active');
+                });
+            });
+
+            showSlide(0);
+        });
+    </script>
+</body>
+</html>
